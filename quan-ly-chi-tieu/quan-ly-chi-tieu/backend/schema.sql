@@ -1,0 +1,1 @@
+-- M5 khai báo bảng theo mục 5 của AI_CONTEXT.md.
