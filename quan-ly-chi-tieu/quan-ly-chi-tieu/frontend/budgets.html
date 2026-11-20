@@ -1,1 +1,78 @@
-<!-- M2 triển khai trang Ngân sách. -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ngân sách — Quản lý chi tiêu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Style riêng của trang Ngân sách (M2). Style chung nằm ở css/style.css (M5). */
+    .budget-page { max-width: 1000px; margin: 0 auto; padding: 16px; font-family: system-ui, "Segoe UI", sans-serif; }
+    .budget-toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .budget-table { width: 100%; border-collapse: collapse; }
+    .budget-table th, .budget-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+    .budget-table .money { text-align: right; white-space: nowrap; }
+    .progress { height: 10px; min-width: 120px; background: #eef0f3; border-radius: 5px; overflow: hidden; }
+    .progress-bar { height: 100%; }
+    /* Màu theo level: xanh < 80%, vàng 80-99%, đỏ >= 100%, xám = chưa đặt */
+    .level-ok { background: #16a34a; }
+    .level-warning { background: #eab308; }
+    .level-exceeded { background: #dc2626; }
+    .level-none { background: #d1d5db; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.85em; color: #fff; white-space: nowrap; }
+    .badge.level-warning { color: #422006; }
+    .badge.level-none { color: #1f2933; }
+    .limit-form { display: flex; gap: 6px; }
+    .limit-form input { width: 130px; }
+    .alert-box { padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 16px; }
+    .alert-box ul { margin: 8px 0 0; padding-left: 20px; }
+    .error-text { color: #dc2626; min-height: 1.4em; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Tổng quan</a> |
+    <a href="transactions.html">Giao dịch</a> |
+    <a href="budgets.html"><b>Ngân sách</b></a> |
+    <a href="stats.html">Thống kê</a> |
+    <a href="search.html">Tìm kiếm</a>
+  </nav>
+
+  <main class="budget-page">
+    <h1>Ngân sách theo tháng</h1>
+
+    <div class="budget-toolbar">
+      <label>Tháng: <input type="month" id="month-input"></label>
+      <form id="add-category-form" class="limit-form">
+        <input id="category-name-input" placeholder="Tên danh mục chi mới" maxlength="50" required>
+        <button type="submit">Thêm danh mục</button>
+      </form>
+    </div>
+
+    <div id="alert-box" class="alert-box"></div>
+
+    <div class="table-wrap">
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>Danh mục</th>
+            <th class="money">Đã chi</th>
+            <th class="money">Hạn mức</th>
+            <th>Tiến độ</th>
+            <th>Trạng thái</th>
+            <th>Đặt hạn mức</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="budget-body"></tbody>
+      </table>
+    </div>
+    <p id="error-text" class="error-text"></p>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/budgets.js"></script>
+</body>
+</html>
