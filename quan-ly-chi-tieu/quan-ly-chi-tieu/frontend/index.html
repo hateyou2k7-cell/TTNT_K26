@@ -1,1 +1,89 @@
-<!-- M5 triển khai trang Tổng quan. -->
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c29">
+  <title>Tổng quan · Sổ chi tiêu</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/common.js"></script>
+  <script defer src="/js/dashboard.js"></script>
+  <script async id="chart-library" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true"></span>
+        Sổ chi tiêu
+      </a>
+      <nav id="site-nav" aria-label="Điều hướng chính"></nav>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+    <div class="page-heading">
+      <div>
+        <h1>Tổng quan chi tiêu</h1>
+        <p id="month-heading">Tháng 11 năm 2026</p>
+      </div>
+      <div class="month-control">
+        <label for="month">Kỳ báo cáo</label>
+        <input id="month" type="month" value="2026-11" required>
+      </div>
+    </div>
+
+    <p id="module-notice" class="notice" hidden></p>
+    <p id="dashboard-status" class="notice" role="status" hidden></p>
+
+    <section class="summary-grid" aria-label="Số liệu tổng quan">
+      <article class="metric">
+        <div class="metric-label"><span class="metric-icon income-icon" aria-hidden="true">↙</span> Tổng thu</div>
+        <p id="total-income">…</p>
+      </article>
+      <article class="metric">
+        <div class="metric-label"><span class="metric-icon expense-icon" aria-hidden="true">↗</span> Tổng chi</div>
+        <p id="total-expense">…</p>
+      </article>
+      <article class="metric balance">
+        <div class="metric-label"><span class="metric-icon balance-icon" aria-hidden="true">=</span> Số dư</div>
+        <p id="balance">…</p>
+      </article>
+    </section>
+
+    <div class="details-grid">
+      <section class="panel" aria-labelledby="chart-title">
+        <h2 id="chart-title">Chi theo danh mục</h2>
+        <div class="chart-grid" id="chart-grid" hidden>
+          <div class="chart-wrap">
+            <div class="chart-ring" id="chart-ring" aria-hidden="true"></div>
+            <canvas id="expense-chart" aria-hidden="true" hidden></canvas>
+            <div class="chart-center"><span>Tổng chi</span><strong id="chart-total"></strong></div>
+          </div>
+          <ul class="legend" id="chart-legend" aria-label="Số tiền và tỷ trọng theo danh mục"></ul>
+        </div>
+        <p id="chart-empty" class="empty" hidden>Chưa có khoản chi trong tháng.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Cảnh báo ngân sách</h2>
+        <ul id="alert-list" class="alert-list"></ul>
+        <p id="alerts-empty" class="empty" hidden>Tháng này chưa có danh mục cần cảnh báo.</p>
+      </section>
+    </div>
+
+    <section class="panel transactions" aria-labelledby="transaction-title">
+      <h2 id="transaction-title">Giao dịch gần nhất</h2>
+      <div class="table-scroll">
+        <table id="recent-table" hidden>
+          <thead><tr><th scope="col">Ngày</th><th scope="col">Danh mục</th><th scope="col">Ghi chú</th><th scope="col">Số tiền</th></tr></thead>
+          <tbody id="recent-transactions"></tbody>
+        </table>
+      </div>
+      <p id="transactions-empty" class="empty" hidden>Chưa có giao dịch nào trong tháng.</p>
+    </section>
+  </main>
+</body>
+</html>
