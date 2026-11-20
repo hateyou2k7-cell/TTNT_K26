@@ -1,1 +1,131 @@
-/* M5 triển khai kiểu trình bày dùng chung. */
+:root {
+  color-scheme: light;
+  --ink: #192b27;
+  --muted: #52655e;
+  --pine: #102c29;
+  --accent: #216b59;
+  --line: #dce5de;
+  --surface: #fff;
+  --page: #f3f6f0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 3px solid #c88824; outline-offset: 4px; }
+
+.container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.site-header { color: #e8f4ee; background: var(--pine); }
+.header-inner {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand { display: flex; gap: 10px; align-items: center; font-size: 1.05rem; font-weight: 700; text-decoration: none; }
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #b8e5cd;
+  display: grid;
+  place-items: center;
+}
+.brand-icon::after {
+  content: "";
+  width: 13px;
+  height: 10px;
+  border: 2px solid var(--pine);
+  border-radius: 3px;
+  box-shadow: 0 -4px 0 -2px var(--pine);
+}
+#site-nav { display: flex; flex-wrap: wrap; gap: 5px; }
+#site-nav a { color: #d9e8e1; text-decoration: none; padding: 9px 12px; border-radius: 7px; font-size: .9rem; }
+#site-nav a:hover, #site-nav a[aria-current="page"] { color: #fff; background: #28504a; }
+
+.dashboard { padding-block: 36px 45px; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 19px; margin-bottom: 25px; }
+.page-heading h1 { font-size: clamp(1.95rem, 4vw, 3rem); letter-spacing: -.045em; }
+.page-heading p { margin-top: 5px; color: var(--muted); }
+.month-control { display: grid; gap: 6px; }
+.month-control label { font-size: .79rem; font-weight: 700; color: var(--muted); }
+.month-control input {
+  min-height: 41px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #9eb3a7;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.notice { padding: 12px 16px; margin-bottom: 16px; border-radius: 9px; border: 1px solid #cedfd5; background: #e8f2eb; }
+
+.summary-grid, .details-grid { display: grid; gap: 16px; margin-bottom: 16px; }
+.summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.details-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.metric, .panel { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.metric-label { display: flex; align-items: center; gap: 9px; color: var(--muted); font-weight: 650; font-size: .87rem; }
+.metric-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font-size: 1.12rem; }
+.income-icon { color: #185d4c; background: #e4f2e9; }
+.expense-icon { color: #8a442a; background: #f9eee7; }
+.balance-icon { color: #fff; background: #356b60; }
+.metric p { margin-top: 9px; font-size: clamp(1.35rem, 3vw, 2.15rem); font-weight: 750; letter-spacing: -.04em; }
+.metric.balance { background: var(--pine); color: #fff; border-color: var(--pine); }
+.balance .metric-label { color: #d2e8df; }
+.panel h2 { font-size: 1.16rem; letter-spacing: -.02em; margin-bottom: 16px; }
+
+.chart-grid { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); align-items: center; gap: 24px; }
+.chart-wrap { width: 100%; aspect-ratio: 1; position: relative; }
+.chart-ring, .chart-wrap canvas { width: 100%; height: 100%; }
+.chart-ring { border-radius: 50%; }
+.chart-ring::after { content: ""; position: absolute; inset: 12.5%; border-radius: 50%; background: var(--surface); }
+.chart-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.chart-center span { color: var(--muted); font-size: .78rem; }
+.chart-center strong { font-size: clamp(.8rem, 1.6vw, 1.12rem); margin-top: 2px; }
+.legend, .alert-list { padding: 0; margin: 0; list-style: none; }
+.legend-row { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 8px; padding-block: 6px; font-size: .88rem; }
+.swatch { width: 9px; height: 9px; border-radius: 3px; }
+.legend-row strong { font-variant-numeric: tabular-nums; }
+
+.alert-list { display: grid; gap: 10px; }
+.alert { padding: 13px; border: 1px solid; border-radius: 10px; }
+.alert-red { color: #8b332e; background: #fff0ee; border-color: #f3d1cb; --bar: #ba5049; }
+.alert-yellow { color: #72500d; background: #fff6e1; border-color: #f1dfb1; --bar: #aa7414; }
+.alert-heading { display: flex; justify-content: space-between; gap: 10px; }
+.alert-heading span { font-weight: 700; }
+.alert p { margin: 4px 0 9px; font-size: .82rem; }
+.progress-track { background: #0001; height: 5px; border-radius: 4px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: inherit; background: var(--bar); }
+.empty { color: var(--muted); font-size: .9rem; padding: 8px 0; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); }
+th { background: #f3f7f2; color: var(--muted); font-weight: 650; }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+.positive { color: #216b52; font-weight: 700; }
+.negative { color: #923c36; font-weight: 700; }
+
+@media (max-width: 850px) {
+  .details-grid { grid-template-columns: 1fr; }
+  .chart-grid { max-width: 560px; }
+}
+@media (max-width: 580px) {
+  .container { width: calc(100% - 28px); }
+  .header-inner { align-items: start; flex-direction: column; gap: 8px; padding-block: 12px; }
+  #site-nav a { padding: 7px 8px; }
+  .dashboard { padding-block: 24px; }
+  .page-heading { align-items: start; flex-direction: column; }
+  .summary-grid { grid-template-columns: 1fr; gap: 9px; }
+  .metric, .panel { padding: 14px; }
+  .chart-grid { gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
