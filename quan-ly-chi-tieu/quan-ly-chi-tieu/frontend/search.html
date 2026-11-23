@@ -4,91 +4,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tìm kiếm giao dịch</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Tìm kiếm giao dịch — Sổ chi tiêu</title>
+  <link rel="stylesheet" href="/css/style.css">
   <style>
     /* Chỉ định dạng riêng cho trang tìm kiếm; style chung do M5 giữ trong style.css */
-    .search-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 16px 0; }
-    .search-form label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+    .search-page { padding-block: 36px 45px; }
+    .search-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .search-form label { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; color: var(--muted); gap: 6px; }
+    .search-form input, .search-form select { min-height: 41px; padding: 5px 10px; border: 1px solid #9eb3a7; border-radius: 8px; background: var(--surface); color: var(--ink); }
     .search-actions { display: flex; gap: 8px; align-items: end; }
-    #search-error { color: #c0392b; margin: 8px 0; }
-    #search-count { margin: 8px 0; font-weight: bold; }
+    .btn-search { min-height: 41px; padding: 6px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+    .btn-reset { min-height: 41px; padding: 6px 18px; border: 1px solid #cedfd5; border-radius: 8px; background: #e8f2eb; color: var(--pine); font-weight: 650; cursor: pointer; }
+    #search-error { color: #8b332e; background: #fff0ee; border: 1px solid #f3d1cb; padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    #search-count { margin: 16px 0 8px; font-weight: bold; color: var(--muted); }
     #search-result { width: 100%; border-collapse: collapse; }
-    #search-result th, #search-result td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; }
-    #search-result td.amount { text-align: right; white-space: nowrap; }
-    .type-income { color: #27ae60; }
-    .type-expense { color: #c0392b; }
+    #search-result th, #search-result td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    #search-result td.amount { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .type-income { color: #216b52; }
+    .type-expense { color: #923c36; }
+    .table-scroll { overflow-x: auto; }
   </style>
 </head>
 <body>
-  <nav>
-    <a href="index.html">Tổng quan</a> |
-    <a href="transactions.html">Giao dịch</a> |
-    <a href="budgets.html">Ngân sách</a> |
-    <a href="stats.html">Thống kê</a> |
-    <a href="search.html">Tìm kiếm</a>
-  </nav>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true"></span>
+        Sổ chi tiêu
+      </a>
+      <nav id="site-nav" aria-label="Điều hướng chính"></nav>
+    </div>
+  </header>
 
-  <main>
-    <h1>Tìm kiếm giao dịch</h1>
-
-    <form id="search-form" class="search-form">
-      <label>Từ khóa (ghi chú)
-        <input type="text" id="q" placeholder="Ví dụ: cơm">
-      </label>
-      <label>Loại
-        <select id="type">
-          <option value="">Tất cả</option>
-          <option value="expense">Chi</option>
-          <option value="income">Thu</option>
-        </select>
-      </label>
-      <label>Danh mục
-        <select id="category_id"><option value="">Tất cả</option></select>
-      </label>
-      <label>Từ ngày
-        <input type="date" id="from">
-      </label>
-      <label>Đến ngày
-        <input type="date" id="to">
-      </label>
-      <label>Số tiền từ (₫)
-        <input type="number" id="min" min="0" step="1">
-      </label>
-      <label>Số tiền đến (₫)
-        <input type="number" id="max" min="0" step="1">
-      </label>
-      <label>Sắp xếp theo
-        <select id="sort_by">
-          <option value="date">Ngày</option>
-          <option value="amount">Số tiền</option>
-        </select>
-      </label>
-      <label>Thứ tự
-        <select id="order">
-          <option value="desc">Giảm dần</option>
-          <option value="asc">Tăng dần</option>
-        </select>
-      </label>
-      <div class="search-actions">
-        <button type="submit">Tìm kiếm</button>
-        <button type="button" id="btn-reset">Xóa bộ lọc</button>
+  <main class="container search-page">
+    <div class="page-heading">
+      <div>
+        <h1>Tìm kiếm giao dịch</h1>
+        <p>Lọc và sắp xếp giao dịch theo từ khóa, thời gian, số tiền hoặc danh mục.</p>
       </div>
-    </form>
+    </div>
+
+    <section class="panel" style="margin-bottom: 24px;">
+      <form id="search-form" class="search-form">
+        <label>Từ khóa (ghi chú)
+          <input type="text" id="q" placeholder="Ví dụ: Cơm trưa">
+        </label>
+        <label>Loại
+          <select id="type">
+            <option value="">Tất cả</option>
+            <option value="expense">Chi</option>
+            <option value="income">Thu</option>
+          </select>
+        </label>
+        <label>Danh mục
+          <select id="category_id"><option value="">Tất cả</option></select>
+        </label>
+        <label>Từ ngày
+          <input type="date" id="from">
+        </label>
+        <label>Đến ngày
+          <input type="date" id="to">
+        </label>
+        <label>Số tiền từ (₫)
+          <input type="number" id="min" min="0" step="1">
+        </label>
+        <label>Số tiền đến (₫)
+          <input type="number" id="max" min="0" step="1">
+        </label>
+        <label>Sắp xếp theo
+          <select id="sort_by">
+            <option value="date">Ngày</option>
+            <option value="amount">Số tiền</option>
+          </select>
+        </label>
+        <label>Thứ tự
+          <select id="order">
+            <option value="desc">Giảm dần</option>
+            <option value="asc">Tăng dần</option>
+          </select>
+        </label>
+        <div class="search-actions">
+          <button type="submit" class="btn-search">Tìm kiếm</button>
+          <button type="button" id="btn-reset" class="btn-reset">Xóa lọc</button>
+        </div>
+      </form>
+    </section>
 
     <p id="search-error" hidden></p>
     <p id="search-count"></p>
 
-    <table id="search-result">
-      <thead>
-        <tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Ghi chú</th><th>Số tiền</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-    <p id="search-empty" hidden>Chưa có giao dịch nào</p>
+    <section class="panel">
+      <div class="table-scroll">
+        <table id="search-result">
+          <thead>
+            <tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Ghi chú</th><th style="text-align: right;">Số tiền</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="search-empty" class="empty" style="text-align: center; padding: 20px;" hidden>Chưa có giao dịch nào phù hợp.</p>
+    </section>
   </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/search.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/search.js"></script>
 </body>
 </html>
