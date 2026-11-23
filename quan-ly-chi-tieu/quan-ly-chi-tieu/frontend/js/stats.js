@@ -1,26 +1,5 @@
 // M3 — Trang Thống kê: tổng quan tháng, biểu đồ thu/chi 12 tháng, top 5 khoản chi, chi theo danh mục.
 
-// ---- TẠM: khi M5 đẩy api.js / common.js thì đổi sang hàm dùng chung và xóa 3 hàm này ----
-async function m3Request(path) {
-  const response = await fetch("/api" + path);
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || "Lỗi máy chủ (" + response.status + ")");
-  }
-  return data;
-}
-
-function m3FormatMoney(amount) {
-  return new Intl.NumberFormat("vi-VN").format(amount) + " ₫";
-}
-
-// 'YYYY-MM-DD' -> 'dd/mm/yyyy'
-function m3FormatDate(isoDate) {
-  const parts = isoDate.split("-");
-  return parts[2] + "/" + parts[1] + "/" + parts[0];
-}
-// ---- HẾT PHẦN TẠM ----
-
 const monthInput = document.getElementById("month-input");
 const errorText = document.getElementById("error-text");
 const topBody = document.getElementById("top-body");
@@ -40,9 +19,9 @@ function escapeHtml(text) {
 }
 
 function renderSummary(summary) {
-  document.getElementById("total-income").textContent = m3FormatMoney(summary.total_income);
-  document.getElementById("total-expense").textContent = m3FormatMoney(summary.total_expense);
-  document.getElementById("balance").textContent = m3FormatMoney(summary.balance);
+  document.getElementById("total-income").textContent = formatMoney(summary.total_income);
+  document.getElementById("total-expense").textContent = formatMoney(summary.total_expense);
+  document.getElementById("balance").textContent = formatMoney(summary.balance);
   document.getElementById("transaction-count").textContent = summary.transaction_count;
 }
 
@@ -55,10 +34,10 @@ function renderTopExpenses(items) {
   items.forEach((t, index) => {
     html += `<tr>
       <td>${index + 1}</td>
-      <td>${m3FormatDate(t.date)}</td>
+      <td>${formatDate(t.date)}</td>
       <td>${escapeHtml(t.category_name)}</td>
       <td>${escapeHtml(t.note || "")}</td>
-      <td class="money">${m3FormatMoney(t.amount)}</td>
+      <td class="money">${formatMoney(t.amount)}</td>
     </tr>`;
   });
   topBody.innerHTML = html;
@@ -73,7 +52,7 @@ function renderByCategory(items) {
   for (const c of items) {
     html += `<tr>
       <td>${escapeHtml(c.category_name)}</td>
-      <td class="money">${m3FormatMoney(c.total)}</td>
+      <td class="money">${formatMoney(c.total)}</td>
       <td class="money">${c.percent}%</td>
     </tr>`;
   }
@@ -96,9 +75,9 @@ function renderMonthChart(year, months) {
     },
     options: {
       maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, ticks: { callback: (value) => m3FormatMoney(value) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: (value) => formatMoney(value) } } },
       plugins: {
-        tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ": " + m3FormatMoney(ctx.parsed.y) } },
+        tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ": " + formatMoney(ctx.parsed.y) } },
       },
     },
   });
@@ -108,10 +87,10 @@ async function loadStats() {
   const month = monthInput.value;
   const year = month.slice(0, 4);
   try {
-    const summary = await m3Request("/stats/summary?month=" + month);
-    const months = await m3Request("/stats/by-month?year=" + year);
-    const top = await m3Request("/stats/top-expenses?month=" + month + "&n=5");
-    const byCategory = await m3Request("/stats/by-category?month=" + month);
+    const summary = await getApi("/api/stats/summary", { month });
+    const months = await getApi("/api/stats/by-month", { year });
+    const top = await getApi("/api/stats/top-expenses", { month, n: 5 });
+    const byCategory = await getApi("/api/stats/by-category", { month });
     renderSummary(summary);
     renderMonthChart(year, months);
     renderTopExpenses(top);
@@ -123,6 +102,7 @@ async function loadStats() {
 }
 
 // Mặc định chọn tháng hiện tại
+renderNavigation(document.getElementById("site-nav"));
 const today = new Date();
 monthInput.value = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
 monthInput.addEventListener("change", loadStats);
