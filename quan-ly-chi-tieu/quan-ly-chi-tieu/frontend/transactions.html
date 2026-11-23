@@ -1,1 +1,113 @@
 <!-- M1 triển khai trang Giao dịch. -->
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c29">
+  <title>Giao dịch · Sổ chi tiêu</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Style riêng của trang Giao dịch (M1). Style chung nằm ở css/style.css (M5). */
+    .tx-page { padding-block: 36px 45px; }
+    .tx-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: end; }
+    .tx-form label { display: grid; gap: 6px; font-size: .85rem; font-weight: 650; color: var(--muted); }
+    .tx-form input, .tx-form select { min-height: 41px; padding: 5px 10px; border: 1px solid #9eb3a7; border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .tx-form .wide { grid-column: 1 / -1; }
+    .tx-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tx-button { min-height: 41px; padding: 6px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+    .tx-button.secondary { background: #e8f2eb; color: var(--pine); border: 1px solid #cedfd5; }
+    .tx-button.small { min-height: 32px; padding: 3px 12px; font-size: .85rem; }
+    .tx-button.danger { background: #fff0ee; color: #8b332e; border: 1px solid #f3d1cb; }
+    .tx-error { color: #8b332e; background: #fff0ee; border-color: #f3d1cb; }
+    /* Hộp cảnh báo ngân sách hiện ngay sau khi thêm/sửa khoản chi */
+    .budget-alert { padding: 14px 16px; margin-bottom: 16px; border-radius: 10px; border: 1px solid; }
+    .budget-alert strong { display: block; margin-bottom: 4px; }
+    .budget-alert.warning { color: #72500d; background: #fff6e1; border-color: #f1dfb1; }
+    .budget-alert.exceeded { color: #8b332e; background: #fff0ee; border-color: #f3d1cb; }
+    .tx-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .panel + .panel { margin-top: 16px; }
+    td.note-cell { white-space: normal; word-break: break-word; max-width: 280px; }
+    /* Cột Số tiền (cột 5) căn phải; cột Thao tác (cột cuối) đã căn phải trong style.css */
+    th:nth-child(5), td:nth-child(5) { text-align: right; white-space: nowrap; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/common.js"></script>
+  <script defer src="/js/transactions.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true"></span>
+        Sổ chi tiêu
+      </a>
+      <nav id="site-nav" aria-label="Điều hướng chính"></nav>
+    </div>
+  </header>
+
+  <main class="container tx-page">
+    <div class="page-heading">
+      <div>
+        <h1>Giao dịch</h1>
+        <p>Ghi lại khoản thu, khoản chi và theo dõi ngân sách ngay khi nhập.</p>
+      </div>
+    </div>
+
+    <!-- Hộp cảnh báo vàng/đỏ: được vẽ lại bằng transactions.js sau mỗi lần thêm/sửa khoản chi -->
+    <div id="budget-alert" class="budget-alert" role="alert" hidden></div>
+    <p id="tx-message" class="notice" role="status" hidden></p>
+    <p id="tx-error" class="notice tx-error" role="alert" hidden></p>
+
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">Thêm giao dịch</h2>
+      <form id="tx-form" class="tx-form" novalidate>
+        <label>Ngày
+          <input type="date" id="tx-date" required>
+        </label>
+        <label>Số tiền (₫)
+          <input type="number" id="tx-amount" min="1" step="1" inputmode="numeric" placeholder="Ví dụ 150000" required>
+        </label>
+        <label>Loại
+          <select id="tx-type">
+            <option value="expense">Chi</option>
+            <option value="income">Thu</option>
+          </select>
+        </label>
+        <label>Danh mục
+          <select id="tx-category" required></select>
+        </label>
+        <label class="wide">Ghi chú (tối đa 200 ký tự)
+          <input type="text" id="tx-note" maxlength="200" placeholder="Ví dụ: Cơm trưa">
+        </label>
+        <div class="tx-actions wide">
+          <button type="submit" id="tx-submit" class="tx-button">Thêm giao dịch</button>
+          <button type="button" id="tx-cancel" class="tx-button secondary" hidden>Hủy sửa</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="list-title">
+      <h2 id="list-title">Danh sách giao dịch</h2>
+      <div class="table-scroll">
+        <table id="tx-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Ngày</th>
+              <th scope="col">Loại</th>
+              <th scope="col">Danh mục</th>
+              <th scope="col">Ghi chú</th>
+              <th scope="col">Số tiền</th>
+              <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+            </tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+      <p id="tx-empty" class="empty" hidden>Chưa có giao dịch nào.</p>
+    </section>
+  </main>
+</body>
+</html>
