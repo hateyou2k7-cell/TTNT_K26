@@ -2,25 +2,10 @@
 // Màu lấy theo `level` do backend tính (check_budget), không tự tính lại ở đây,
 // nhờ vậy bảng này luôn khớp với /api/alerts.
 
-// ---- TẠM: khi M5 đẩy api.js / common.js thì đổi sang hàm dùng chung và xóa 2 hàm này ----
-async function m2Request(method, path, body) {
-  const options = { method: method, headers: { "Content-Type": "application/json" } };
-  if (body !== undefined) {
-    options.body = JSON.stringify(body);
-  }
-  const response = await fetch("/api" + path, options);
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || "Lỗi máy chủ (" + response.status + ")");
-  }
-  return data;
-}
-
-function m2FormatMoney(amount) {
+function displayMoney(amount) {
   if (amount === null) return "—";
-  return new Intl.NumberFormat("vi-VN").format(amount) + " ₫";
+  return formatMoney(amount);
 }
-// ---- HẾT PHẦN TẠM ----
 
 const LEVEL_TEXT = {
   ok: "Trong hạn mức",
@@ -54,24 +39,26 @@ function renderRow(item) {
   const percentText = item.percent === null ? "" : " (" + item.percent + "%)";
   const name = escapeHtml(item.category_name);
   const deleteBudgetButton = item.id === null ? ""
-    : `<button type="button" data-action="delete-budget" data-id="${item.id}">Xóa hạn mức</button>`;
+    : `<button type="button" class="btn-action btn-secondary" style="font-size:0.8rem; padding: 4px 8px;" data-action="delete-budget" data-id="${item.id}">Xóa hạn mức</button>`;
 
   return `
     <tr data-category-id="${item.category_id}" data-name="${name}">
-      <td>${name}</td>
-      <td class="money">${m2FormatMoney(item.spent)}</td>
-      <td class="money">${m2FormatMoney(item.limit_amount)}</td>
+      <td><strong>${name}</strong></td>
+      <td class="money">${displayMoney(item.spent)}</td>
+      <td class="money">${displayMoney(item.limit_amount)}</td>
       <td><div class="progress"><div class="progress-bar level-${item.level}" style="width: ${width}%"></div></div></td>
       <td><span class="badge level-${item.level}">${LEVEL_TEXT[item.level]}${percentText}</span></td>
       <td>
         <form class="limit-form" data-action="set-limit">
           <input type="number" min="1" step="1" required placeholder="Số tiền (₫)" value="${item.limit_amount ?? ""}">
-          <button type="submit">${item.limit_amount === null ? "Đặt" : "Sửa"}</button>
+          <button type="submit" class="btn-action" style="font-size:0.8rem; padding: 4px 8px;">${item.limit_amount === null ? "Đặt" : "Sửa"}</button>
         </form>
       </td>
       <td>
-        ${deleteBudgetButton}
-        <button type="button" data-action="delete-category">Xóa danh mục</button>
+        <div style="display: flex; gap: 4px;">
+          ${deleteBudgetButton}
+          <button type="button" class="btn-action btn-danger" style="font-size:0.8rem; padding: 4px 8px;" data-action="delete-category">Xóa</button>
+        </div>
       </td>
     </tr>`;
 }
@@ -84,7 +71,7 @@ function renderAlerts(alerts) {
   let html = "<b>Cảnh báo</b><ul>";
   for (const item of alerts) {
     html += `<li><span class="badge level-${item.level}">${item.percent}%</span>
-      ${escapeHtml(item.category_name)}: đã chi ${m2FormatMoney(item.spent)} / ${m2FormatMoney(item.limit_amount)}
+      ${escapeHtml(item.category_name)}: đã chi ${displayMoney(item.spent)} / ${displayMoney(item.limit_amount)}
       — ${LEVEL_TEXT[item.level].toLowerCase()}</li>`;
   }
   alertBox.innerHTML = html + "</ul>";
@@ -93,8 +80,8 @@ function renderAlerts(alerts) {
 async function loadBudgets() {
   const month = monthInput.value;
   try {
-    const budgets = await m2Request("GET", "/budgets?month=" + month);
-    const alerts = await m2Request("GET", "/alerts?month=" + month);
+    const budgets = await getApi("/api/budgets", { month });
+    const alerts = await getApi("/api/alerts", { month });
     if (budgets.length === 0) {
       budgetBody.innerHTML = '<tr><td colspan="7">Chưa có danh mục chi nào.</td></tr>';
     } else {
@@ -117,10 +104,13 @@ budgetBody.addEventListener("submit", async (event) => {
     return;
   }
   try {
-    await m2Request("PUT", "/budgets", {
-      category_id: Number(row.dataset.categoryId),
-      month: monthInput.value,
-      limit_amount: limitAmount,
+    await apiRequest("/api/budgets", {
+      method: "PUT",
+      body: {
+        category_id: Number(row.dataset.categoryId),
+        month: monthInput.value,
+        limit_amount: limitAmount,
+      },
     });
     await loadBudgets();
   } catch (err) {
@@ -137,10 +127,10 @@ budgetBody.addEventListener("click", async (event) => {
   try {
     if (button.dataset.action === "delete-budget") {
       if (!confirm(`Xóa hạn mức tháng ${monthInput.value} của "${name}"?`)) return;
-      await m2Request("DELETE", "/budgets/" + button.dataset.id);
+      await apiRequest("/api/budgets/" + button.dataset.id, { method: "DELETE" });
     } else if (button.dataset.action === "delete-category") {
       if (!confirm(`Xóa danh mục "${name}"?`)) return;
-      await m2Request("DELETE", "/categories/" + row.dataset.categoryId);
+      await apiRequest("/api/categories/" + row.dataset.categoryId, { method: "DELETE" });
     }
     await loadBudgets();
   } catch (err) {
@@ -152,7 +142,10 @@ document.getElementById("add-category-form").addEventListener("submit", async (e
   event.preventDefault();
   const nameInput = document.getElementById("category-name-input");
   try {
-    await m2Request("POST", "/categories", { name: nameInput.value.trim(), type: "expense" });
+    await apiRequest("/api/categories", {
+      method: "POST",
+      body: { name: nameInput.value.trim(), type: "expense" },
+    });
     nameInput.value = "";
     await loadBudgets();
   } catch (err) {
@@ -161,6 +154,7 @@ document.getElementById("add-category-form").addEventListener("submit", async (e
 });
 
 // Mặc định chọn tháng hiện tại
+renderNavigation(document.getElementById("site-nav"));
 const today = new Date();
 monthInput.value = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
 monthInput.addEventListener("change", loadBudgets);
