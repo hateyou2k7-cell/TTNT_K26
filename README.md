@@ -112,6 +112,7 @@ Ví dụ, ngân sách Ăn uống là **2.000.000 ₫**. Khi tổng chi là **1.5
 Backend sử dụng **Python, Flask và SQLite**. Frontend sử dụng **HTML, CSS, JavaScript và Chart.js**. Khi trình duyệt chưa tải được Chart.js từ CDN, Dashboard có thể vẽ biểu đồ vòng bằng CSS.
 
 | Vị trí | Chức năng |
+|---|---|
 | [backend/app.py](backend/app.py) | Khởi tạo Flask, đăng ký các module và phục vụ giao diện. |
 | [backend/requirements.txt](backend/requirements.txt) | Khai báo thư viện cần cài. |
 | [backend/db.py](backend/db.py), [backend/schema.sql](backend/schema.sql) | Quản lý kết nối SQLite và định nghĩa các bảng danh mục, giao dịch, ngân sách. |
@@ -125,7 +126,9 @@ Backend sử dụng **Python, Flask và SQLite**. Frontend sử dụng **HTML, C
 Xem [AI_CONTEXT.md](AI_CONTEXT.md) để đối chiếu đặc tả dữ liệu và API. Nhiệm vụ từng thành viên được mô tả trong [PHAN_CONG_NHIEM_VU.md](PHAN_CONG_NHIEM_VU.md).
 
 ## 4. Thành viên và phân công
+
 | Mã | Họ và tên | MSSV | Phần phụ trách | Nhánh theo phân công |
+|---|---|---|---|---|
 | M1 | Nguyễn Tiến Thịnh | 062205000966 | Giao dịch và kiểm tra dữ liệu nhập | `m1-transactions` |
 | M2 | Phan Trường Hải | 075206020982 | Danh mục, ngân sách tháng và cảnh báo | `m2-budgets` |
 | M3 | Phạm Hiểu Ngân Trình | 054206007530 | Thống kê thu chi | `m3-stats` |
