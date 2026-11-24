@@ -10,13 +10,13 @@
 
 ## PHẦN A. BẢNG TỔNG HỢP
 
-| Người | Họ tên | MSSV | Vai trò | Module code | Phần báo cáo phụ trách |
-|---|---|---|---|---|---|
-| M1 | [điền] | [điền] | Giao dịch & điều phối bảng phân công | `transactions` | Mục 1, 3; mục 5, 6 của M1 |
-| M2 | [điền] | [điền] | Ngân sách & cảnh báo (tính năng cốt lõi) | `budgets` | Mục 4; mục 5, 6 của M2 |
-| M3 | [điền] | [điền] | Thống kê | `stats` | Mục 5, 6 của M3 |
-| M4 | [điền] | [điền] | Tìm kiếm / lọc / sắp xếp | `search` | Mục 5, 6 của M4 |
-| M5 | [điền] | [điền] | Trưởng kỹ thuật: khung dự án, giao diện tổng, ghép hệ thống, tổng hợp báo cáo | `app`, `db`, dashboard | Mục 2, 7, 8; mục 5, 6 của M5; ráp file Word cuối |
+| Mã | Thành viên | MSSV | Phạm vi phụ trách |
+|---|---|---|---|
+| M1 | Nguyễn Tiến Thịnh | 062205000966 | Quản lý giao dịch, kiểm tra đầu vào và hiển thị cảnh báo sau khi lưu |
+| M2 | Phan Trường Hải | 075206020982 | Quản lý danh mục, hạn mức và quy tắc xác định mức cảnh báo |
+| M3 | Phạm Hiểu Ngân Trình | 054206007530 | Tổng hợp thu chi, thống kê theo tháng và danh mục |
+| M4 | Võ Duy Kha | 062206000116 | Tìm kiếm, lọc và sắp xếp giao dịch |
+| M5 | **Đậu Văn Hoàng – Nhóm trưởng** | 074207006871 | Khung ứng dụng, SQLite, Tổng quan, ghép module và kiểm tra tích hợp |
 
 **Cặp kiểm tra chéo (review code và báo cáo của nhau):**
 - M1 ↔ M2 (hai module nối trực tiếp qua hàm `check_budget`).
@@ -250,15 +250,3 @@
 | 24/11 | Dự phòng, không phụ thuộc vào ngày này | — |
 
 **Nếu bị trễ:** ưu tiên theo thứ tự (1) kịch bản demo chạy được, (2) báo cáo đủ 8 mục, (3) giao diện đẹp. Cắt tính năng phụ (ví dụ binary search, biểu đồ tròn) thay vì cắt báo cáo.
-
----
-
-## PHẦN E. XÁC NHẬN HOÀN THÀNH (mỗi người tự tick trước khi nộp)
-
-| Người | Code đã merge vào `main` | Test mục (3) đạt | Báo cáo phần mình xong | Đã review chéo | Ký tên |
-|---|---|---|---|---|---|
-| M1 | ☐ | ☐ | ☐ | ☐ | |
-| M2 | ☐ | ☐ | ☐ | ☐ | |
-| M3 | ☐ | ☐ | ☐ | ☐ | |
-| M4 | ☐ | ☐ | ☐ | ☐ | |
-| M5 | ☐ | ☐ | ☐ | ☐ | |
