@@ -143,21 +143,4 @@ Thành viên muốn **chạy thử** có thể dùng bản ZIP ở mục 1. Thà
 2. **Sửa trực tiếp file được giao, giữ nguyên tên và đường dẫn.** Ví dụ, M1 cập nhật `backend/modules/transactions.py`, `frontend/transactions.html` và `frontend/js/transactions.js`.
 3. Chạy thử chức năng, dùng `git status` và `git diff` để xem thay đổi, rồi commit và push lên nhánh cá nhân. Giữ `.venv/`, `__pycache__/` và `backend/data.db` ngoài commit.
 4. Mở Pull Request vào `main`, ghi rõ phần đã làm, cách kiểm tra và kết quả. M5 kiểm tra lại trang Tổng quan sau khi tích hợp.
------------------------------------------------------------------------------------------------------------------------------------------
------------------------------------------------------------------------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                               (Thầy chấm điểm cao cho nhóm em nhé.Em cảm ơn)
+----------------------------------------------------------------------------------------------------------------------------------------
